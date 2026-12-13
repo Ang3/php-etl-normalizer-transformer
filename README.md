@@ -1,0 +1,40 @@
+PHP ETL — Normalizer transformers
+=================================
+
+The [normalizers](https://github.com/Ang3/php-normalizer) as transformers of the
+[PHP ETL Engine](https://github.com/Ang3/php-etl-engine): any normalizer becomes a named step, configured with options
+described from its constructor and checked before the first row.
+
+Installation
+------------
+
+```bash
+composer require ang3/php-etl-normalizer-transformer
+```
+
+Requires PHP >= 8.2.
+
+Usage
+-----
+
+```php
+use Ang3\Component\ETL\Bridge\Normalizer\NormalizerTransformers;
+use Ang3\Component\ETL\Metadata\ComponentMetadata;
+use Ang3\Component\ETL\Pipeline\PipelineBuilder;
+use Ang3\Component\Normalizer\Phone\PhoneNormalizer;
+
+// The generic normalizers (clean, number, date, email, iban...), plus others by name
+$builder = NormalizerTransformers::register(PipelineBuilder::create()->writer($writer), ['phone' => PhoneNormalizer::class]);
+
+// The options of a step are the parameters of the constructor, in snake case
+steps: [
+    new ComponentMetadata('clean'),
+    new ComponentMetadata('number', ['decimal_separator' => ',', 'minor_units' => 2, 'rounding' => 'half_up']),
+],
+```
+
+Documentation
+-------------
+
+  * 🇬🇧 [English](docs/en/index.md)
+  * 🇫🇷 [Français](docs/fr/index.md)

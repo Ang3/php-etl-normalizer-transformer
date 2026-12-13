@@ -1,0 +1,65 @@
+{
+  "name": "ang3/php-etl-normalizer-transformer",
+  "type": "library",
+  "description": "The normalizers of ang3/php-normalizer as transformers: options described from their constructors, errors translated into the errors of the engine.",
+  "keywords": [
+    "php",
+    "etl",
+    "transformer",
+    "normalizer",
+    "normalization",
+    "cleaning"
+  ],
+  "license": "MIT",
+  "authors": [
+    {
+      "name": "Joanis ROUANET",
+      "homepage": "https://github.com/Ang3"
+    }
+  ],
+  "autoload": {
+    "psr-4": {
+      "Ang3\\Component\\ETL\\Bridge\\Normalizer\\": "src/"
+    }
+  },
+  "autoload-dev": {
+    "psr-4": {
+      "Ang3\\Component\\ETL\\Bridge\\Normalizer\\Tests\\": "tests/"
+    }
+  },
+  "require": {
+    "php": ">=8.2",
+    "ang3/php-etl-engine": "^0.1",
+    "ang3/php-normalizer": "^0.1"
+  },
+  "require-dev": {
+    "symfony/test-pack": "^1.0",
+    "phpstan/phpstan": "^2.1",
+    "friendsofphp/php-cs-fixer": "^3.92"
+  },
+  "repositories": [
+    {
+      "type": "path",
+      "url": "../php-etl-engine",
+      "options": {
+        "symlink": true,
+        "versions": {
+          "ang3/php-etl-engine": "0.1.0"
+        }
+      }
+    },
+    {
+      "type": "path",
+      "url": "../php-normalizer",
+      "options": {
+        "symlink": true,
+        "versions": {
+          "ang3/php-normalizer": "0.1.0"
+        }
+      }
+    }
+  ],
+  "config": {
+    "sort-packages": true
+  }
+}
