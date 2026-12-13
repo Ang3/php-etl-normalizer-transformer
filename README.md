@@ -1,6 +1,13 @@
 PHP ETL — Normalizer transformers
 =================================
 
+[![CI](https://github.com/Ang3/php-etl-normalizer-transformer/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/Ang3/php-etl-normalizer-transformer/actions/workflows/ci.yml)
+[![PHP Version Require](https://poser.pugx.org/ang3/php-etl-normalizer-transformer/require/php)](https://packagist.org/packages/ang3/php-etl-normalizer-transformer)
+[![Latest Stable Version](https://poser.pugx.org/ang3/php-etl-normalizer-transformer/v/stable)](https://packagist.org/packages/ang3/php-etl-normalizer-transformer)
+[![Latest Unstable Version](https://poser.pugx.org/ang3/php-etl-normalizer-transformer/v/unstable)](https://packagist.org/packages/ang3/php-etl-normalizer-transformer)
+[![Total Downloads](https://poser.pugx.org/ang3/php-etl-normalizer-transformer/downloads)](https://packagist.org/packages/ang3/php-etl-normalizer-transformer)
+[![License](https://poser.pugx.org/ang3/php-etl-normalizer-transformer/license)](https://packagist.org/packages/ang3/php-etl-normalizer-transformer)
+
 The [normalizers](https://github.com/Ang3/php-normalizer) as transformers of the
 [PHP ETL Engine](https://github.com/Ang3/php-etl-engine): any normalizer becomes a named step, configured with options
 described from its constructor and checked before the first row.
