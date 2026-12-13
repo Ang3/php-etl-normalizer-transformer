@@ -25,7 +25,7 @@ les classes des normaliseurs génériques.
 Les options d'une étape sont les **paramètres du constructeur** du normaliseur :
 
 - en snake case : `decimal_separator` pour `$decimalSeparator` ;
-- les enums prennent leurs valeurs : `half_up` pour `Rounding::HalfUp` ;
+- les enums prennent leurs valeurs : `half_up` pour `Rounding::HalfUp` (un entier pour un enum à valeurs entières) ;
 - les types viennent des types PHP et de la PHPDoc (`list<string>`, `array<string, string>`…) ; les valeurs par défaut,
   du constructeur.
 
@@ -48,9 +48,14 @@ colonne brute de l'entrée), quand elle est renseignée, remplace l'option.
 new ComponentMetadata('money', ['currency' => 'EUR', 'parameters_from_fields' => ['currency' => 'Devise']]),
 ```
 
+La valeur lue sur une ligne est convertie dans le type de l'option : `"2"` pour un entier, `"yes"`/`"oui"`/`"1"` pour un
+booléen, `"a, b"` pour une liste. Les options restent les paramètres des lignes où le champ est vide : elles sont donc
+contrôlées elles aussi avant la première ligne, et un paramètre obligatoire doit être donné en option même s'il est lu
+sur les lignes.
+
 Les normaliseurs sont alors construits une fois par jeu de paramètres distinct, dans un cache borné. Un paramètre
 invalide lu sur une ligne rend la ligne invalide (`invalid_field_value`, avec le motif `invalid_parameter` et le
-`parameter`).
+`parameter`) ; une valeur nulle est renvoyée telle quelle, sans lire les paramètres.
 
 ## Erreurs
 

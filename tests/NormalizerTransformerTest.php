@@ -14,6 +14,7 @@ use Ang3\Component\ETL\Bridge\Normalizer\NormalizerFactory;
 use Ang3\Component\ETL\Bridge\Normalizer\NormalizerTransformer;
 use Ang3\Component\ETL\Bridge\Normalizer\NormalizerTransformers;
 use Ang3\Component\ETL\Bridge\Normalizer\Tests\Fixtures\CodeNormalizer;
+use Ang3\Component\ETL\Bridge\Normalizer\Tests\Fixtures\TagNormalizer;
 use Ang3\Component\ETL\Configuration\ConfigurationViolationCode;
 use Ang3\Component\ETL\Dataset\Dataset;
 use Ang3\Component\ETL\Exception\InvalidConfigurationException;
@@ -28,7 +29,6 @@ use Ang3\Component\ETL\Writer\CallbackWriter;
 use Ang3\Component\Normalizer\Date\DateNormalizer;
 use Ang3\Component\Normalizer\Exception\InvalidParameterException;
 use Ang3\Component\Normalizer\Number\NumberNormalizer;
-use Ang3\Component\Normalizer\Number\Rounding;
 use PHPUnit\Framework\TestCase;
 
 final class NormalizerTransformerTest extends TestCase
@@ -87,8 +87,9 @@ final class NormalizerTransformerTest extends TestCase
     {
         $normalizer = NormalizerFactory::create(NumberNormalizer::class, ['decimal_separator' => ',', 'rounding' => 'half_up', 'precision' => 1]);
 
+        // "half_up" becomes Rounding::HalfUp: 12.35 is rounded up
         self::assertSame(12.4, $normalizer->normalize('12,35'));
-        self::assertSame(Rounding::HalfUp, Rounding::from('half_up'));
+        self::assertSame(12.3, NormalizerFactory::create(NumberNormalizer::class, ['decimal_separator' => ',', 'rounding' => 'down', 'precision' => 1])->normalize('12,35'));
 
         foreach ([
             [['unknown' => 1], 'unknown'],
@@ -172,6 +173,64 @@ final class NormalizerTransformerTest extends TestCase
 
         $this->expectException(InvalidConfigurationException::class);
         (new NormalizerTransformer('number', NumberNormalizer::class))->optionsSchema()->resolve(['parameters_from_fields' => ['unknown' => 'a']]);
+    }
+
+    public function testParametersWithAcronymsAndIntEnums(): void
+    {
+        $options = [];
+
+        foreach (NormalizerDescriber::describe(TagNormalizer::class) as $definition) {
+            $options[$definition->name] = $definition;
+        }
+
+        self::assertSame(['strip_html_tags', 'level', 'repeat'], array_keys($options));
+        self::assertSame(OptionType::Int, $options['level']->type);
+        self::assertSame([1, 2], $options['level']->allowedValues);
+
+        $transformer = new NormalizerTransformer('tag', TagNormalizer::class);
+        $resolved = $transformer->optionsSchema()->resolve(['strip_html_tags' => false, 'level' => 2]);
+        self::assertSame('<b>a</b>2', $transformer->transform('<b>a</b>', $resolved, new FieldMetadata('a'), $this->createStub(\Ang3\Component\ETL\Contract\ContextInterface::class)));
+    }
+
+    public function testErrorMessagesAndPaths(): void
+    {
+        try {
+            NormalizerFactory::create(NumberNormalizer::class, ['minor_units' => -1]);
+            self::fail('An exception was expected.');
+        } catch (InvalidParameterException $exception) {
+            self::assertSame('minor_units', $exception->path());
+            self::assertSame('Invalid parameter "minor_units": The minor units must be a positive integer.', $exception->getMessage());
+        }
+
+        try {
+            NormalizerFactory::create(NumberNormalizer::class, ['minor_units' => '2']);
+            self::fail('An exception was expected.');
+        } catch (InvalidParameterException $exception) {
+            self::assertSame('minor_units', $exception->parameter());
+            self::assertSame('Invalid parameter "minor_units": Expected a value of type "?int", got "string".', $exception->getMessage());
+        }
+    }
+
+    public function testParametersFromFieldsAreTypedAndTheOptionsChecked(): void
+    {
+        $report = $this->process([
+            new FieldMetadata('times', new FieldSourceMetadata('Times')),
+            new FieldMetadata('tag', new FieldSourceMetadata('Tag'), steps: [
+                new ComponentMetadata('tag', ['parameters_from_fields' => ['repeat' => 'times']]),
+            ]),
+        ], [
+            ['Times' => '2', 'Tag' => 'a'],
+            ['Times' => '', 'Tag' => 'b'],
+            ['Times' => '3', 'Tag' => null],
+            ['Times' => '0', 'Tag' => 'c'],
+        ], ['tag' => TagNormalizer::class]);
+
+        self::assertSame([['times' => '2', 'tag' => 'a1a1'], ['times' => '', 'tag' => 'b1'], ['times' => '3', 'tag' => null]], $this->outputs);
+        self::assertSame('repeat', $report->sampleErrors()[0]->errorParameters['parameter']);
+
+        // The options are the fallback of the empty fields: checked before the first row
+        $this->expectException(InvalidConfigurationException::class);
+        (new NormalizerTransformer('tag', TagNormalizer::class))->optionsSchema()->resolve(['repeat' => 0, 'parameters_from_fields' => ['repeat' => 'times']]);
     }
 
     public function testUnknownCodesAndUnsupportedValues(): void

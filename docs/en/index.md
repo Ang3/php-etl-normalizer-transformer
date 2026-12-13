@@ -25,7 +25,7 @@ and classes.
 The options of a step are the **parameters of the constructor** of the normalizer:
 
 - in snake case: `decimal_separator` for `$decimalSeparator`;
-- the enums take their backed values: `half_up` for `Rounding::HalfUp`;
+- the enums take their backed values: `half_up` for `Rounding::HalfUp` (an int for an int-backed enum);
 - the types come from the PHP types and the PHPDoc (`list<string>`, `array<string, string>`...); the defaults, from the
   constructor.
 
@@ -47,8 +47,13 @@ input column), when it is filled, replaces the option.
 new ComponentMetadata('money', ['currency' => 'EUR', 'parameters_from_fields' => ['currency' => 'Currency']]),
 ```
 
+The value read on a row is converted to the type of the option: `"2"` for an int, `"yes"`/`"oui"`/`"1"` for a bool, `"a, b"`
+for a list. The options themselves remain the parameters of the rows where the field is empty: they are checked before
+the first row too, and a required parameter must be given as an option even when it is read on the rows.
+
 The normalizers are then built once per distinct set of parameters, within a bounded cache. An invalid parameter read
-on a row makes the row invalid (`invalid_field_value`, with the `invalid_parameter` reason and the `parameter`).
+on a row makes the row invalid (`invalid_field_value`, with the `invalid_parameter` reason and the `parameter`); a null
+value is returned as null without reading the parameters.
 
 ## Errors
 

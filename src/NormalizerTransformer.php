@@ -86,6 +86,10 @@ final class NormalizerTransformer implements FieldTransformerInterface
 
     public function transform(mixed $value, array $options, FieldMetadata $field, ContextInterface $context): mixed
     {
+        if (null === $value) {
+            return null;
+        }
+
         $parameters = $this->parameters($options, $context);
 
         try {
@@ -123,11 +127,7 @@ final class NormalizerTransformer implements FieldTransformerInterface
             }
         }
 
-        // The parameters read on the rows are checked on each row
-        if ([] !== $fromFields) {
-            return [];
-        }
-
+        // The options are the parameters of the rows where the fields are empty: they must be valid too
         try {
             $this->normalizer($this->parameters($options));
         } catch (InvalidParameterException $e) {
@@ -174,7 +174,7 @@ final class NormalizerTransformer implements FieldTransformerInterface
                 $value = $context->get($field);
 
                 if (null !== $value && (!\is_string($value) || '' !== trim($value))) {
-                    $options[$parameter] = \is_string($value) ? trim($value) : $value;
+                    $options[$parameter] = $this->coerce($parameter, \is_string($value) ? trim($value) : $value);
                 }
             }
         }
@@ -192,5 +192,29 @@ final class NormalizerTransformer implements FieldTransformerInterface
         $fromFields = $options[self::PARAMETERS_FROM_FIELDS] ?? [];
 
         return \is_array($fromFields) ? array_filter(array_map(static fn (mixed $field): string => \is_string($field) ? $field : '', array_combine(array_map('strval', array_keys($fromFields)), $fromFields))) : [];
+    }
+
+    /**
+     * Converts a value read on a row (usually a string) to the type of the option: "2" to 2, "yes" to true, "a, b" to a
+     * list. A value which cannot be converted is kept as is, and rejected by the normalizer with the name of the
+     * parameter.
+     */
+    private function coerce(string $parameter, mixed $value): mixed
+    {
+        if (!\is_string($value) || !$this->optionsSchema()->has($parameter)) {
+            return $value;
+        }
+
+        return match ($this->optionsSchema()->get($parameter)->type) {
+            OptionType::Int => 1 === preg_match('/^[+-]?\d+$/', $value) ? (int) $value : $value,
+            OptionType::Float, OptionType::Number => is_numeric(str_replace(',', '.', $value)) ? +str_replace(',', '.', $value) : $value,
+            OptionType::Bool => match (strtolower($value)) {
+                '1', 'true', 'yes', 'y', 'on', 'oui', 'o' => true,
+                '0', 'false', 'no', 'n', 'off', 'non' => false,
+                default => $value,
+            },
+            OptionType::List => array_values(array_filter(array_map('trim', explode(',', $value)), static fn (string $item): bool => '' !== $item)),
+            default => $value,
+        };
     }
 }

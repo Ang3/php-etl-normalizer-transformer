@@ -48,7 +48,9 @@ final class NormalizerDescriber
     private static function describeParameter(\ReflectionParameter $parameter, ?string $docType): OptionDefinition
     {
         $enum = NormalizerFactory::enumClass($parameter);
-        [$type, $itemType] = null !== $enum ? [OptionType::String, null] : self::type($parameter->getType(), $docType);
+        [$type, $itemType] = null !== $enum
+            ? ['int' === (string) (new \ReflectionEnum($enum))->getBackingType() ? OptionType::Int : OptionType::String, null]
+            : self::type($parameter->getType(), $docType);
         $required = !$parameter->isDefaultValueAvailable();
         $default = $required ? null : $parameter->getDefaultValue();
 

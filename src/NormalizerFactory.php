@@ -37,35 +37,40 @@ final class NormalizerFactory
     {
         $parameters = [];
 
+        // By option name, as the describer names them: "strip_html_tags" for $stripHTMLTags
         foreach ((new \ReflectionClass($class))->getConstructor()?->getParameters() ?? [] as $parameter) {
-            $parameters[$parameter->getName()] = $parameter;
+            $parameters[self::snakeCase($parameter->getName())] = $parameter;
         }
 
         $arguments = [];
 
         foreach ($options as $option => $value) {
             $option = (string) $option;
-            $parameter = $parameters[self::camelCase($option)] ?? throw new InvalidParameterException($option, sprintf('The option "%s" does not exist.', $option));
+            $parameter = $parameters[$option] ?? throw new InvalidParameterException($option, sprintf('The option "%s" does not exist.', $option));
             $arguments[$parameter->getName()] = self::convert($parameter, $option, $value);
         }
 
         try {
             return new $class(...$arguments);
         } catch (InvalidParameterException $e) {
-            throw new InvalidParameterException(self::snakeCase($e->parameter()), $e->getMessage(), self::snakeCase($e->path()), $e);
-        } catch (\TypeError $e) {
-            throw new InvalidParameterException('', $e->getMessage(), previous: $e);
-        }
-    }
+            // Only the parameter is renamed in the path: the keys of a map ("replacements.MyKey") are kept
+            $option = self::snakeCase($e->parameter());
+            $message = (string) preg_replace('/^Invalid parameter "[^"]*": /', '', $e->getMessage());
 
-    public static function camelCase(string $name): string
-    {
-        return lcfirst(str_replace('_', '', ucwords($name, '_')));
+            throw new InvalidParameterException($option, $message, $option.substr($e->path(), \strlen($e->parameter())), $e);
+        } catch (\TypeError $e) {
+            // "...(): Argument #13 ($minorUnits) must be of type ?int, string given"
+            preg_match('/\(\$(\w+)\) must be of type (\S+), (\S+) given/', $e->getMessage(), $matches);
+            $option = self::snakeCase($matches[1] ?? '');
+
+            throw new InvalidParameterException($option, isset($matches[2], $matches[3]) ? sprintf('Expected a value of type "%s", got "%s".', $matches[2], $matches[3]) : $e->getMessage(), previous: $e);
+        }
     }
 
     public static function snakeCase(string $name): string
     {
-        return strtolower((string) preg_replace('/(?<=[a-z0-9])[A-Z]/', '_$0', $name));
+        // "decimalSeparator" gives "decimal_separator", "stripHTMLTags" gives "strip_html_tags"
+        return strtolower((string) preg_replace(['/(?<=[a-z0-9])(?=[A-Z])/', '/(?<=[A-Z])(?=[A-Z][a-z])/'], '_', $name));
     }
 
     /**
