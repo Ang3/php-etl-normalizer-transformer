@@ -4,20 +4,20 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "10a50dfb9c2824b317c7fc851c5302f2",
+    "content-hash": "9d6d56ba0013f8824d25efa4d5edcd8f",
     "packages": [
         {
             "name": "ang3/php-etl-engine",
-            "version": "v0.1.1",
+            "version": "v0.2.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/Ang3/php-etl-engine.git",
-                "reference": "e9fb9cdb9834a758b54adcb1ee11d13d5a67f301"
+                "reference": "30c7da25239d2205f694e5da583e65f8c9405060"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/Ang3/php-etl-engine/zipball/e9fb9cdb9834a758b54adcb1ee11d13d5a67f301",
-                "reference": "e9fb9cdb9834a758b54adcb1ee11d13d5a67f301",
+                "url": "https://api.github.com/repos/Ang3/php-etl-engine/zipball/30c7da25239d2205f694e5da583e65f8c9405060",
+                "reference": "30c7da25239d2205f694e5da583e65f8c9405060",
                 "shasum": ""
             },
             "require": {
@@ -35,8 +35,8 @@
             "type": "component",
             "extra": {
                 "branch-alias": {
-                    "dev-dev": "0.1.x-dev",
-                    "dev-main": "0.1.x-dev"
+                    "dev-dev": "0.2.x-dev",
+                    "dev-main": "0.2.x-dev"
                 }
             },
             "autoload": {
@@ -69,23 +69,23 @@
             ],
             "support": {
                 "issues": "https://github.com/Ang3/php-etl-engine/issues",
-                "source": "https://github.com/Ang3/php-etl-engine/tree/v0.1.1"
+                "source": "https://github.com/Ang3/php-etl-engine/tree/v0.2.0"
             },
-            "time": "2026-12-14T03:38:21+00:00",
-            "published-time": "2026-12-14T03:38:27+00:00"
+            "time": "2026-12-14T14:15:28+00:00",
+            "published-time": "2026-12-14T14:16:10+00:00"
         },
         {
             "name": "ang3/php-normalizer",
-            "version": "v0.1.0",
+            "version": "v0.2.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/Ang3/php-normalizer.git",
-                "reference": "e400309ae96f1b3b6ecb8c2f1ca539ff9c3878a1"
+                "reference": "72396e86cb0d7cf3d7f2a7fdce248ba422d3be2e"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/Ang3/php-normalizer/zipball/e400309ae96f1b3b6ecb8c2f1ca539ff9c3878a1",
-                "reference": "e400309ae96f1b3b6ecb8c2f1ca539ff9c3878a1",
+                "url": "https://api.github.com/repos/Ang3/php-normalizer/zipball/72396e86cb0d7cf3d7f2a7fdce248ba422d3be2e",
+                "reference": "72396e86cb0d7cf3d7f2a7fdce248ba422d3be2e",
                 "shasum": ""
             },
             "require": {
@@ -130,10 +130,10 @@
             ],
             "support": {
                 "issues": "https://github.com/Ang3/php-normalizer/issues",
-                "source": "https://github.com/Ang3/php-normalizer/tree/v0.1.0"
+                "source": "https://github.com/Ang3/php-normalizer/tree/v0.2.0"
             },
-            "time": "2026-12-14T02:43:56+00:00",
-            "published-time": "2026-12-14T02:46:18+00:00"
+            "time": "2026-12-14T14:14:40+00:00",
+            "published-time": "2026-12-14T14:15:21+00:00"
         },
         {
             "name": "doctrine/lexer",
