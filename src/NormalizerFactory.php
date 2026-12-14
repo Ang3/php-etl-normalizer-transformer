@@ -80,13 +80,75 @@ final class NormalizerFactory
      */
     private static function convert(\ReflectionParameter $parameter, string $option, mixed $value): mixed
     {
+        $listEnum = self::listEnumClass($parameter);
+
+        // A list of enums ("list<PhoneType>"): each item
+        if (null !== $listEnum && \is_array($value)) {
+            return array_map(
+                static fn (int|string $index, mixed $item): mixed => self::toCase($listEnum, $item, $option, sprintf('%s[%s]', $option, $index)),
+                array_keys($value),
+                array_values($value),
+            );
+        }
+
         $enum = self::enumClass($parameter);
 
-        if (null === $enum || !(\is_string($value) || \is_int($value))) {
+        return null === $enum ? $value : self::toCase($enum, $value, $option, $option);
+    }
+
+    /**
+     * @param class-string<\BackedEnum> $enum
+     *
+     * @throws InvalidParameterException
+     */
+    private static function toCase(string $enum, mixed $value, string $option, string $path): mixed
+    {
+        if (!(\is_string($value) || \is_int($value))) {
             return $value;
         }
 
-        return $enum::tryFrom($value) ?? throw new InvalidParameterException($option, sprintf('The value must be one of "%s".', implode('", "', array_map(static fn (\BackedEnum $case): string => (string) $case->value, $enum::cases()))));
+        return $enum::tryFrom($value) ?? throw new InvalidParameterException($option, sprintf('The value must be one of "%s".', implode('", "', array_map(static fn (\BackedEnum $case): string => (string) $case->value, $enum::cases()))), $path);
+    }
+
+    /**
+     * The enum of the items of a list parameter, from its PHPDoc ("@param list<PhoneType> $types"). The name is resolved
+     * as a fully qualified name, then through the imports of the file of the class, then in its namespace.
+     *
+     * @return class-string<\BackedEnum>|null
+     */
+    public static function listEnumClass(\ReflectionParameter $parameter): ?string
+    {
+        $function = $parameter->getDeclaringFunction();
+        $class = $parameter->getDeclaringClass();
+
+        if (null === $class || 1 !== preg_match('/@param\s+(?:list|array)<(?:[^,<>]+,\s*)?([\\\\\w]+)>(?:\|null)?\s+\$'.preg_quote($parameter->getName(), '/').'\b/', (string) $function->getDocComment(), $matches)) {
+            return null;
+        }
+
+        $name = $matches[1];
+        $candidates = [ltrim($name, '\\')];
+        $file = $class->getFileName();
+
+        if (!str_starts_with($name, '\\') && false !== $file && preg_match_all('/^use\s+([\\\\\w]+)(?:\s+as\s+(\w+))?;/m', (string) file_get_contents($file), $imports, \PREG_SET_ORDER) > 0) {
+            foreach ($imports as $import) {
+                $alias = $import[2] ?? '';
+                $alias = '' !== $alias ? $alias : substr((string) strrchr('\\'.$import[1], '\\'), 1);
+
+                if ($alias === $name) {
+                    $candidates[] = $import[1];
+                }
+            }
+        }
+
+        $candidates[] = $class->getNamespaceName().'\\'.$name;
+
+        foreach ($candidates as $candidate) {
+            if (is_subclass_of($candidate, \BackedEnum::class)) {
+                return $candidate;
+            }
+        }
+
+        return null;
     }
 
     /**

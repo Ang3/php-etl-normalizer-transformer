@@ -15,8 +15,8 @@ use Ang3\Component\Normalizer\NormalizerInterface;
 
 /**
  * Describes the options of a normalizer from its constructor: one option per parameter, in snake case, typed from the
- * PHP type and the PHPDoc of the parameter (list<string>, array<string, string>...), the enums becoming strings limited
- * to their backed values.
+ * PHP type and the PHPDoc of the parameter (list<string>, array<string, string>...). The enums, and the lists of enums
+ * of the PHPDoc (list<PhoneType>), are enum options of the engine: their backed values are accepted, resolved as cases.
  *
  * The metadata of each option give the name of the parameter ("parameter") and, for an enum, its class ("enum").
  */
@@ -48,9 +48,13 @@ final class NormalizerDescriber
     private static function describeParameter(\ReflectionParameter $parameter, ?string $docType): OptionDefinition
     {
         $enum = NormalizerFactory::enumClass($parameter);
-        [$type, $itemType] = null !== $enum
-            ? ['int' === (string) (new \ReflectionEnum($enum))->getBackingType() ? OptionType::Int : OptionType::String, null]
-            : self::type($parameter->getType(), $docType);
+        $listEnum = null === $enum ? NormalizerFactory::listEnumClass($parameter) : null;
+        [$type, $itemType] = match (true) {
+            null !== $enum => ['int' === (string) (new \ReflectionEnum($enum))->getBackingType() ? OptionType::Int : OptionType::String, null],
+            // The engine types the items of a list of enums
+            null !== $listEnum => [OptionType::List, null],
+            default => self::type($parameter->getType(), $docType),
+        };
         $required = !$parameter->isDefaultValueAvailable();
         $default = $required ? null : $parameter->getDefaultValue();
 
@@ -58,12 +62,22 @@ final class NormalizerDescriber
             name: NormalizerFactory::snakeCase($parameter->getName()),
             type: $type,
             required: $required,
-            default: $default instanceof \BackedEnum ? $default->value : $default,
+            // The backed values, as a configuration gives them
+            default: self::backedValues($default),
             nullable: $parameter->allowsNull() && OptionType::Mixed !== $type,
-            allowedValues: null === $enum ? [] : array_map(static fn (\BackedEnum $case): int|string => $case->value, $enum::cases()),
             itemType: $itemType,
-            metadata: array_filter(['parameter' => $parameter->getName(), 'enum' => $enum]),
+            metadata: array_filter(['parameter' => $parameter->getName(), 'enum' => $enum ?? $listEnum]),
+            enum: $enum ?? $listEnum,
         );
+    }
+
+    private static function backedValues(mixed $value): mixed
+    {
+        return match (true) {
+            $value instanceof \BackedEnum => $value->value,
+            \is_array($value) => array_map(static fn (mixed $item): mixed => $item instanceof \BackedEnum ? $item->value : $item, $value),
+            default => $value,
+        };
     }
 
     /**

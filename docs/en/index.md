@@ -25,7 +25,9 @@ and classes.
 The options of a step are the **parameters of the constructor** of the normalizer:
 
 - in snake case: `decimal_separator` for `$decimalSeparator`;
-- the enums take their backed values: `half_up` for `Rounding::HalfUp` (an int for an int-backed enum);
+- the enums take their backed values: `half_up` for `Rounding::HalfUp` (an int for an int-backed enum), and so do
+  the items of a list of enums (`list<PhoneType>` in the PHPDoc: `["mobile", "fixed_line"]`); they are resolved as
+  cases;
 - the types come from the PHP types and the PHPDoc (`list<string>`, `array<string, string>`...); the defaults, from the
   constructor.
 

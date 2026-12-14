@@ -14,6 +14,7 @@ use Ang3\Component\ETL\Bridge\Normalizer\NormalizerFactory;
 use Ang3\Component\ETL\Bridge\Normalizer\NormalizerTransformer;
 use Ang3\Component\ETL\Bridge\Normalizer\NormalizerTransformers;
 use Ang3\Component\ETL\Bridge\Normalizer\Tests\Fixtures\CodeNormalizer;
+use Ang3\Component\ETL\Bridge\Normalizer\Tests\Fixtures\Level;
 use Ang3\Component\ETL\Bridge\Normalizer\Tests\Fixtures\TagNormalizer;
 use Ang3\Component\ETL\Configuration\ConfigurationViolationCode;
 use Ang3\Component\ETL\Dataset\Dataset;
@@ -183,13 +184,30 @@ final class NormalizerTransformerTest extends TestCase
             $options[$definition->name] = $definition;
         }
 
-        self::assertSame(['strip_html_tags', 'level', 'repeat'], array_keys($options));
+        self::assertSame(['strip_html_tags', 'level', 'repeat', 'levels'], array_keys($options));
         self::assertSame(OptionType::Int, $options['level']->type);
         self::assertSame([1, 2], $options['level']->allowedValues);
+        self::assertSame(Level::class, $options['level']->enum);
+        // A list of enums, from the PHPDoc
+        self::assertSame(OptionType::List, $options['levels']->type);
+        self::assertSame(Level::class, $options['levels']->enum);
+        self::assertSame(OptionType::Int, $options['levels']->itemType);
 
         $transformer = new NormalizerTransformer('tag', TagNormalizer::class);
-        $resolved = $transformer->optionsSchema()->resolve(['strip_html_tags' => false, 'level' => 2]);
-        self::assertSame('<b>a</b>2', $transformer->transform('<b>a</b>', $resolved, new FieldMetadata('a'), $this->createStub(\Ang3\Component\ETL\Contract\ContextInterface::class)));
+        $resolved = $transformer->optionsSchema()->resolve(['strip_html_tags' => false, 'level' => 2, 'levels' => [1, 2]]);
+        self::assertSame(Level::High, $resolved['level']);
+        self::assertSame([Level::Low, Level::High], $resolved['levels']);
+        self::assertSame('<b>a</b>212', $transformer->transform('<b>a</b>', $resolved, new FieldMetadata('a'), $this->createStub(\Ang3\Component\ETL\Contract\ContextInterface::class)));
+
+        try {
+            $transformer->optionsSchema()->resolve(['levels' => [1, 3]]);
+            self::fail('The options were expected to be invalid.');
+        } catch (InvalidConfigurationException $exception) {
+            self::assertSame('levels[1]', $exception->violations()[0]->path);
+        }
+
+        // Built outside of the engine: the backed values of the items are converted
+        self::assertSame('a112', NormalizerFactory::create(TagNormalizer::class, ['levels' => [1, 2]])->normalize('a'));
     }
 
     public function testErrorMessagesAndPaths(): void

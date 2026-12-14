@@ -16,10 +16,14 @@ use Ang3\Component\Normalizer\AbstractNormalizer;
  */
 final class TagNormalizer extends AbstractNormalizer
 {
+    /**
+     * @param list<Level> $levels
+     */
     public function __construct(
         private readonly bool $stripHTMLTags = true,
         private readonly Level $level = Level::Low,
         private readonly int $repeat = 1,
+        private readonly array $levels = [],
     ) {
         self::check($repeat > 0, 'repeat', 'The repetition must be positive.');
     }
@@ -28,6 +32,8 @@ final class TagNormalizer extends AbstractNormalizer
     {
         $string = $this->stringify($value);
 
-        return str_repeat(($this->stripHTMLTags ? strip_tags($string) : $string).$this->level->value, $this->repeat);
+        $levels = implode('', array_map(static fn (Level $level): string => (string) $level->value, $this->levels));
+
+        return str_repeat(($this->stripHTMLTags ? strip_tags($string) : $string).$this->level->value, $this->repeat).$levels;
     }
 }

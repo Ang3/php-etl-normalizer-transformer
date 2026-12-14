@@ -25,7 +25,9 @@ les classes des normaliseurs génériques.
 Les options d'une étape sont les **paramètres du constructeur** du normaliseur :
 
 - en snake case : `decimal_separator` pour `$decimalSeparator` ;
-- les enums prennent leurs valeurs : `half_up` pour `Rounding::HalfUp` (un entier pour un enum à valeurs entières) ;
+- les enums prennent leurs valeurs : `half_up` pour `Rounding::HalfUp` (un entier pour un enum à valeurs entières), de
+  même que les éléments d'une liste d'enums (`list<PhoneType>` dans la PHPDoc : `["mobile", "fixed_line"]`) ; ils sont
+  résolus en cases ;
 - les types viennent des types PHP et de la PHPDoc (`list<string>`, `array<string, string>`…) ; les valeurs par défaut,
   du constructeur.
 
