@@ -54,7 +54,7 @@ final class NormalizerTransformerTest extends TestCase
 
         self::assertSame(OptionType::List, $options['thousands_separators']->type);
         self::assertSame(OptionType::String, $options['thousands_separators']->itemType);
-        self::assertSame(NumberNormalizer::CURRENCY_CODES, $options['currency_codes']->default);
+        self::assertSame([], $options['strip_characters']->default);
         self::assertSame(OptionType::Int, $options['minor_units']->type);
         self::assertTrue($options['minor_units']->nullable);
         self::assertSame(OptionType::Number, $options['min']->type);
@@ -109,25 +109,25 @@ final class NormalizerTransformerTest extends TestCase
     public function testInAPipeline(): void
     {
         $report = $this->process([
-            new FieldMetadata('amount', new FieldSourceMetadata('Montant'), steps: [
+            new FieldMetadata('weight', new FieldSourceMetadata('Poids'), steps: [
                 new ComponentMetadata('clean'),
-                new ComponentMetadata('number', ['decimal_separator' => ',', 'minor_units' => 2, 'rounding' => 'half_up']),
+                new ComponentMetadata('number', ['decimal_separator' => ',', 'strip_characters' => ['kg'], 'minor_units' => 2, 'rounding' => 'half_up']),
             ]),
             new FieldMetadata('date', new FieldSourceMetadata('Date'), steps: [new ComponentMetadata('date', ['formats' => ['d/m/Y'], 'output' => 'string', 'output_format' => 'Y-m-d'])]),
         ], [
-            ['Montant' => ' 1 234,567 € ', 'Date' => '15/01/2024'],
-            ['Montant' => 'abc', 'Date' => '31/02/2024'],
+            ['Poids' => ' 1 234,567 kg ', 'Date' => '15/01/2024'],
+            ['Poids' => 'abc', 'Date' => '31/02/2024'],
         ]);
 
         self::assertFalse($report->hasFatalError());
         self::assertSame(1, $report->validRows());
-        self::assertSame([['amount' => 123457, 'date' => '2024-01-15']], $this->outputs);
+        self::assertSame([['weight' => 123457, 'date' => '2024-01-15']], $this->outputs);
         self::assertSame(['invalid_number' => 1, 'invalid_date' => 1], $report->errorCountsByCode());
 
         $error = $report->sampleErrors()[0];
         self::assertSame('number', $error->errorParameters['transformer']);
         self::assertSame('a number', $error->errorParameters['expected']);
-        self::assertStringStartsWith('The value of field "amount" is invalid: ', $error->message);
+        self::assertStringStartsWith('The value of field "weight" is invalid: ', $error->message);
     }
 
     public function testTheOptionsAreCheckedBeforeTheFirstRow(): void

@@ -36,7 +36,7 @@ $builder = NormalizerTransformers::register(PipelineBuilder::create()->writer($w
 // The options of a step are the parameters of the constructor, in snake case
 steps: [
     new ComponentMetadata('clean'),
-    new ComponentMetadata('number', ['decimal_separator' => ',', 'minor_units' => 2, 'rounding' => 'half_up']),
+    new ComponentMetadata('number', ['decimal_separator' => ',', 'precision' => 2, 'rounding' => 'half_up']),
 ],
 ```
 
