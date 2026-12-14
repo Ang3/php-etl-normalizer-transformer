@@ -37,28 +37,6 @@
     "phpstan/phpstan": "^2.1",
     "friendsofphp/php-cs-fixer": "^3.92"
   },
-  "repositories": [
-    {
-      "type": "path",
-      "url": "../php-etl-engine",
-      "options": {
-        "symlink": true,
-        "versions": {
-          "ang3/php-etl-engine": "0.1.0"
-        }
-      }
-    },
-    {
-      "type": "path",
-      "url": "../php-normalizer",
-      "options": {
-        "symlink": true,
-        "versions": {
-          "ang3/php-normalizer": "0.1.0"
-        }
-      }
-    }
-  ],
   "config": {
     "sort-packages": true
   }

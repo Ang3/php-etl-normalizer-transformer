@@ -4,9 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project
 
-Normalizer transformers (`ang3/php-etl-normalizer-transformer`), namespace `Ang3\Component\ETL\Bridge\Normalizer\`: a bridge of the ETL engine `ang3/php-etl-engine` (sibling repository `../php-etl-engine`). Requires PHP >= 8.2. It provides named transformers (`Ang3\Component\ETL\Contract\FieldTransformerInterface`) relying on the normalizers of ang3/php-normalizer as transformers: options described from their constructors, errors translated into the errors of the engine.
-
-During development, the engine is read from the sibling repository (path repository in `composer.json`, volume in `compose.yaml`): replace it by the released version before publishing.
+Normalizer transformers (`ang3/php-etl-normalizer-transformer`), namespace `Ang3\Component\ETL\Bridge\Normalizer\`: a bridge of the ETL engine `ang3/php-etl-engine`. Requires PHP >= 8.2. It provides named transformers (`Ang3\Component\ETL\Contract\FieldTransformerInterface`) relying on the normalizers of ang3/php-normalizer as transformers: options described from their constructors, errors translated into the errors of the engine.
 
 ## Language
 

@@ -13,30 +13,12 @@ jobs:
   tests:
     name: Tests (PHP ${{ matrix.php-version }})
     runs-on: ubuntu-latest
-    defaults:
-      run:
-        working-directory: main
     strategy:
       fail-fast: false
       matrix:
         php-version: ['8.2', '8.3', '8.4']
     steps:
       - uses: actions/checkout@v4
-        with:
-          path: main
-
-      # Development only: the sibling repositories, read through path repositories until they are released
-      - uses: actions/checkout@v4
-        with:
-          repository: Ang3/php-etl-engine
-          ref: dev
-          path: php-etl-engine
-
-      - uses: actions/checkout@v4
-        with:
-          repository: Ang3/php-normalizer
-          ref: main
-          path: php-normalizer
 
       - name: Set up PHP ${{ matrix.php-version }}
         uses: shivammathur/setup-php@v2
@@ -47,8 +29,8 @@ jobs:
       - name: Cache Composer packages
         uses: actions/cache@v4
         with:
-          path: main/vendor
-          key: composer-${{ matrix.php-version }}-${{ hashFiles('main/composer.lock') }}
+          path: vendor
+          key: composer-${{ matrix.php-version }}-${{ hashFiles('composer.lock') }}
           restore-keys: composer-${{ matrix.php-version }}-
 
       - name: Install dependencies
@@ -60,26 +42,8 @@ jobs:
   static-analysis:
     name: Static analysis
     runs-on: ubuntu-latest
-    defaults:
-      run:
-        working-directory: main
     steps:
       - uses: actions/checkout@v4
-        with:
-          path: main
-
-      # Development only: the sibling repositories, read through path repositories until they are released
-      - uses: actions/checkout@v4
-        with:
-          repository: Ang3/php-etl-engine
-          ref: dev
-          path: php-etl-engine
-
-      - uses: actions/checkout@v4
-        with:
-          repository: Ang3/php-normalizer
-          ref: main
-          path: php-normalizer
 
       - name: Set up PHP
         uses: shivammathur/setup-php@v2
@@ -90,8 +54,8 @@ jobs:
       - name: Cache Composer packages
         uses: actions/cache@v4
         with:
-          path: main/vendor
-          key: composer-8.2-${{ hashFiles('main/composer.lock') }}
+          path: vendor
+          key: composer-8.2-${{ hashFiles('composer.lock') }}
           restore-keys: composer-8.2-
 
       - name: Install dependencies
@@ -103,26 +67,8 @@ jobs:
   code-style:
     name: Code style
     runs-on: ubuntu-latest
-    defaults:
-      run:
-        working-directory: main
     steps:
       - uses: actions/checkout@v4
-        with:
-          path: main
-
-      # Development only: the sibling repositories, read through path repositories until they are released
-      - uses: actions/checkout@v4
-        with:
-          repository: Ang3/php-etl-engine
-          ref: dev
-          path: php-etl-engine
-
-      - uses: actions/checkout@v4
-        with:
-          repository: Ang3/php-normalizer
-          ref: main
-          path: php-normalizer
 
       - name: Set up PHP
         uses: shivammathur/setup-php@v2
@@ -133,8 +79,8 @@ jobs:
       - name: Cache Composer packages
         uses: actions/cache@v4
         with:
-          path: main/vendor
-          key: composer-8.2-${{ hashFiles('main/composer.lock') }}
+          path: vendor
+          key: composer-8.2-${{ hashFiles('composer.lock') }}
           restore-keys: composer-8.2-
 
       - name: Install dependencies
